@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A che punto siamo, Ovell</title>
+<meta name="description" content="Il copilota per le telefonate di vendita. Su invito.">
+<link rel="icon" href="/assets/marchio/segno.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Mona Sans";src:url("/assets/font/mona.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+:root{
+  --red:#C1392B;--ink:#231D19;--paper:#FFFEFB;--text:#3A322C;--sec:#6F655C;--line:#EFE9E0;--ivory:#FBF7EE;
+  --shadow:0 30px 70px -22px rgba(58,50,44,.38),0 8px 22px -8px rgba(58,50,44,.18);
+  --shadow-s:0 18px 44px -18px rgba(58,50,44,.32),0 4px 12px -4px rgba(58,50,44,.12);
+  --sec-y:144px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--text);font-family:"Mona Sans",system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video,svg{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1312px,calc(100% - 64px));margin-inline:auto}
+section[id]{scroll-margin-top:64px}
+
+/* type */
+.h1,.h2g,.hg,.h3{text-wrap:balance}
+.h1,.h2g,.hg{font-weight:440;letter-spacing:-.045em;line-height:1;color:var(--ink)}
+.h1{font-size:clamp(44px,5.7vw,82px);line-height:.98}
+.h2{font-weight:440;letter-spacing:-.045em;line-height:1;color:var(--ink);font-size:clamp(36px,4.2vw,60px);text-wrap:balance}
+.h2g{font-size:clamp(46px,7.4vw,108px);line-height:.97}
+.h3{font-weight:450;letter-spacing:-.035em;line-height:1.08;color:var(--ink);font-size:clamp(26px,2.3vw,32px)}
+.red{color:var(--red)}
+.over{font-size:14px;font-weight:550;letter-spacing:.01em;color:var(--sec);margin-bottom:22px}
+.lead{font-size:clamp(18px,1.5vw,21px);line-height:1.45}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 24px;border-radius:999px;font-weight:550;font-size:16px;text-decoration:none;border:1px solid transparent;transition:transform .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn-red{background:var(--red);color:var(--paper)}
+.btn-red:hover{background:#a92f23}
+.btn-line{border-color:#D9D0C4;color:var(--ink);background:transparent}
+.btn-line:hover{border-color:var(--ink)}
+.btn-sm{min-height:40px;padding:0 18px;font-size:15px}
+
+/* floating header */
+header.top{position:fixed;top:8px;inset-inline:0;z-index:50;pointer-events:none}
+.bar-h{pointer-events:auto;position:relative;width:min(1280px,calc(100% - 32px));height:56px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 10px 0 22px;background:rgba(255,254,251,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px -14px rgba(58,50,44,.28)}
+.top .logo img{height:23px;width:auto}
+.top nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:32px}
+.top nav a{text-decoration:none;font-size:15px;color:var(--sec);padding:10px 2px}
+.top nav a:hover{color:var(--ink)}
+.top .right{display:flex;align-items:center;gap:10px}
+.lang{font-size:14px;color:var(--sec);margin-right:8px;letter-spacing:.02em}
+.lang b{color:var(--ink);font-weight:600}
+.menu{display:none;width:44px;height:44px;border-radius:50%;place-items:center}
+.menu svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round}
+.menu .x{display:none}.menu[aria-expanded="true"] .x{display:block}.menu[aria-expanded="true"] .o{display:none}
+.mpanel{display:none}
+
+.page{position:relative;z-index:0;background:var(--paper);margin-bottom:260px}
+.pills{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.pill{display:inline-flex;align-items:center;height:28px;padding:0 12px;border:1px solid var(--red);color:var(--red);border-radius:999px;font-weight:550;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.note{font-size:14px;color:var(--sec);margin-top:18px}
+.faq{padding:calc(var(--sec-y) * .5) 0 var(--sec-y)}
+.faq .in{max-width:760px;margin-inline:auto}
+.faq .h2{margin-bottom:48px}
+.qa{border-top:1px solid var(--line)}
+.qa:last-child{border-bottom:1px solid var(--line)}
+.qa button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;text-align:left;padding:24px 0;min-height:64px;font-size:clamp(18px,1.6vw,20px);font-weight:520;color:var(--ink)}
+.qa svg{flex:none;width:20px;height:20px;stroke:var(--sec);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+.qa.open svg{transform:rotate(180deg)}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.qa.open .ans{grid-template-rows:1fr}
+.ans>div{overflow:hidden}
+.ans p{padding:0 40px 26px 0;color:var(--sec)}
+/* 8. CLOSING */
+.close{position:relative;padding:140px 0;background:var(--ink) url("/assets/arte/cornetta-azzurro.webp") center/cover no-repeat}
+.card{background:var(--paper);border-radius:24px;padding:56px 52px;width:min(640px,100%);margin-left:max(0px,calc(50% - 440px));box-shadow:var(--shadow)}
+.card .over{margin-bottom:20px}
+.card .h2{font-size:clamp(34px,4vw,52px);margin-bottom:22px}
+.card p.lead{margin-bottom:32px;color:var(--text)}
+/* 9. FOOTER */
+footer{padding:96px 0 0;overflow:hidden;background:var(--paper)}
+.fgrid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:48px}
+.fgrid .logo img{height:24px;width:auto;margin-bottom:18px}
+.fgrid .riga{max-width:20em;color:var(--sec);font-size:16px}
+.fgrid h3{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:16px}
+.fgrid ul{list-style:none;margin:0;padding:0}
+.fgrid li a{display:inline-block;padding:6px 0;text-decoration:none;color:var(--sec);font-size:16px}
+.fgrid li a:hover{color:var(--ink)}
+.fnota{margin-top:64px;font-size:14px;color:var(--sec)}
+.mark{margin-top:56px;width:calc(100% - 64px);margin-inline:auto;opacity:.1;padding-bottom:28px}
+.mark img{width:100%;height:auto}
+.reveal{position:fixed;bottom:0;inset-inline:0;height:260px;z-index:-1;overflow:hidden;background:var(--ink)}
+.reveal img{width:100%;height:100%;object-fit:cover}
+/* entrance */
+.js .rv{opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rv{opacity:1;transform:none;transition:none}
+  .caret{animation:none}
+  *{transition-duration:.01ms!important}
+}
+
+/* pagine interne */
+header.top .right a[aria-current="page"],.top nav a[aria-current="page"]{color:var(--ink)}
+.top nav a[aria-current="page"]{font-weight:550}
+.fgrid li a[aria-current="page"]{color:var(--ink);font-weight:550}
+.hero{padding:176px 0 88px}
+.hero.hc{text-align:center}
+.hero .h2g{max-width:11em}
+.hero.hc .h2g{margin-inline:auto}
+.hero .lead{color:var(--text);max-width:32em;margin-top:32px}
+.hero.hc .lead{margin-inline:auto}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:center}
+.hero-grid .h1{max-width:9.5em}
+.when{margin-top:32px;font-size:15px;font-weight:550;color:var(--sec)}
+.when:before{content:"";display:inline-block;width:28px;height:1px;background:var(--sec);vertical-align:middle;margin-right:14px}
+.arttile{border-radius:22px;overflow:hidden;background:var(--line);box-shadow:var(--shadow-s);aspect-ratio:1/1}
+.arttile img{width:100%;height:100%;object-fit:cover}
+.lrs{padding-bottom:var(--sec-y)}
+.lr{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:56px;border-top:1px solid var(--line);padding:36px 0 48px}
+.lr:last-child{border-bottom:1px solid var(--line)}
+.lr>h2,.lr>h3.lab{font-weight:450;letter-spacing:-.035em;line-height:1.08;color:var(--ink);font-size:clamp(26px,2.3vw,32px);display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px 14px;text-wrap:balance}
+.it{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 0;font-size:clamp(18px,1.5vw,21px);line-height:1.35;color:var(--ink)}
+.it:first-child{padding-top:4px}
+.it+.it{border-top:1px solid var(--line)}
+.it .t{flex:1;min-width:0}
+.st{flex:none;display:inline-flex;align-items:center;height:28px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid var(--ink)}
+.st.done{background:var(--ink);color:var(--paper)}
+.st.build{border-color:var(--red);color:var(--red);background:transparent}
+.st.later{border-color:#D9D0C4;color:var(--sec);background:transparent;font-weight:550}
+.pill.todo{letter-spacing:0;line-height:1;height:26px;font-size:12px;align-self:center;white-space:nowrap}
+.read{max-width:680px}
+.read p{font-size:clamp(19px,1.7vw,22px);line-height:1.55;color:var(--text)}
+.read p+p{margin-top:1.1em}
+.read p.fellow{margin-top:1.8em;padding-top:1.4em;border-top:1px solid var(--line);color:var(--ink);font-weight:500}
+.readsec{padding:24px 0 96px}
+.lrp{padding:0 0 calc(var(--sec-y) * .7)}
+.lrp .lr p{font-size:clamp(17px,1.35vw,19px);line-height:1.6;color:var(--text);max-width:640px}
+.lrp .lr p+p{margin-top:1em}
+.use p{font-size:clamp(19px,1.6vw,22px);line-height:1.5;color:var(--ink);max-width:640px}
+.next{padding:40px 0 var(--sec-y)}
+.next a.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.drafts{margin-top:36px;max-width:540px;padding:20px 22px;background:var(--ivory);border:1px solid var(--line);border-radius:16px}
+.drafts .pill{margin-bottom:12px}
+.drafts p{font-size:16px;line-height:1.5;color:var(--text)}
+.closing-gap{height:0}
+/* accedi */
+.band{position:relative;min-height:max(100svh,720px);display:grid;align-items:center;padding:112px 0 72px;background:var(--ink) url("/assets/arte/cornetta-azzurro.webp") center/cover no-repeat}
+.sicard{position:relative;background:var(--paper);border-radius:24px;padding:48px 48px 40px;width:min(520px,100%);margin-inline:auto;box-shadow:var(--shadow)}
+.sicard .pill{position:absolute;top:22px;right:22px}
+.sicard .h2{font-size:clamp(36px,4vw,52px);margin-bottom:18px}
+.sicard .lead{color:var(--text);margin-bottom:28px;font-size:18px}
+.fld label{display:block;font-size:14px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.fld input{width:100%;height:54px;padding:0 18px;border:1px solid #D9D0C4;border-radius:14px;background:var(--paper);font:inherit;font-size:17px;color:var(--ink)}
+.fld input::placeholder{color:#A39A8F}
+.fld input:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-color:var(--red)}
+.fld input[aria-invalid="true"]{border-color:var(--red)}
+.err{min-height:1.5em;margin-top:8px;font-size:14px;color:var(--red);font-weight:550}
+.sicard .btn{width:100%;margin-top:10px;min-height:52px}
+.sicard .later{margin-top:18px;font-size:14px;color:var(--sec);text-align:center}
+.ok[hidden],form[hidden]{display:none}
+.ok .h3{margin-bottom:12px;padding-right:0}
+.ok p{color:var(--text);margin-bottom:24px}
+.ok .btn{width:100%}
+/* 404 */
+.nf{min-height:calc(100svh - 120px);display:grid;align-items:center;text-align:center;padding:150px 0 96px}
+.nf .arttile{width:132px;margin:0 auto 40px;border-radius:26px}
+.nf .h2g{max-width:9em;margin-inline:auto;margin-bottom:26px}
+.nf p.lead{color:var(--text);margin-bottom:36px}
+@media (max-width:1000px){
+  .fgrid{grid-template-columns:repeat(3,1fr)}
+  .fgrid>div:first-child{grid-column:1/-1}
+  .hero-grid{grid-template-columns:1fr;gap:48px}
+  .hero-grid .arttile{aspect-ratio:16/10}
+}
+@media (max-width:900px){
+  :root{--sec-y:96px}
+  .top nav,.lang,.top .acc{display:none}
+  .menu{display:grid}
+  .bar-h{padding:0 6px 0 16px}
+  .mpanel{position:absolute;left:0;right:0;top:64px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 40px -24px rgba(58,50,44,.3);padding:8px 16px 16px;pointer-events:auto}
+  .mpanel:not([hidden]){display:block}
+  .mpanel a{display:flex;align-items:center;min-height:48px;text-decoration:none;color:var(--ink);font-size:18px;border-bottom:1px solid var(--line)}
+  .mpanel a:last-child{border:0}
+  .h2g{font-size:clamp(42px,12.5vw,76px)}
+  .hero{padding:128px 0 64px}
+  .lr{grid-template-columns:1fr;gap:18px;padding:28px 0 32px}
+  .lrs{padding-bottom:72px}
+  .it:first-child{padding-top:0}
+  .band{padding:96px 0 56px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .wrap{width:calc(100% - 32px)}
+  .bar-h{height:52px;width:calc(100% - 20px)}
+  header.top{top:6px}
+  .mpanel{top:60px}
+  .top .right{gap:6px}
+  .top .logo img{height:20px}
+  .top .btn-sm{padding:0 14px;font-size:14px}
+  .qa button{padding:18px 0}
+  .ans p{padding-right:0}
+  .close{padding:56px 0}
+  .card{padding:36px 22px;border-radius:18px;margin-left:0}
+  .card .btns .btn{flex:1 1 100%}
+  footer{padding-top:64px}
+  .fgrid{grid-template-columns:1fr 1fr;gap:36px 24px}
+  .fgrid>div:first-child{grid-column:1/-1}
+  .fnota{margin-top:44px}
+  .mark{width:calc(100% - 32px);margin-top:40px}
+  .reveal{height:200px}
+  .page{margin-bottom:200px}
+  .hero{padding:112px 0 48px}
+  .it{gap:14px;padding:16px 0;align-items:flex-start;flex-wrap:wrap}
+  .it .st{margin-top:2px}
+  .sicard{padding:56px 22px 28px;border-radius:18px}
+  .sicard .pill{top:18px;right:18px}
+  .nf{padding:120px 0 64px}
+  .nf .arttile{width:104px}
+  .drafts{padding:16px 18px}
+}
+
+</style>
+<style>.lang a{color:inherit;text-decoration:none}.lang a:hover{text-decoration:underline}</style><link rel="canonical" href="https://ovell.it/novita"><link rel="alternate" hreflang="it" href="https://ovell.it/novita"><link rel="alternate" hreflang="en" href="https://ovell.it/en/status">
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<header class="top" id="top">
+  <div class="bar-h">
+    <a class="logo" href="/" aria-label="Ovell"><img src="/assets/marchio/logo.svg" alt="Ovell"></a>
+    <nav aria-label="Principale">
+      <a href="/come-funziona">Come funziona</a>
+      <a href="/domande">Domande</a>
+    </nav>
+    <div class="right">
+      <span class="lang"><b>IT</b> | <a href="/en/status" hreflang="en" lang="en">EN</a></span>
+      <a class="btn btn-line btn-sm acc" href="/accedi">Accedi</a>
+      <a class="btn btn-red btn-sm" href="/accedi">Richiedi accesso</a>
+      <button class="menu" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mpanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 8h16M4 16h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="mpanel" id="mpanel" hidden>
+      <a href="/come-funziona">Come funziona</a>
+      <a href="/domande">Domande</a>
+      <a href="/accedi">Accedi</a>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="over rv">A che punto siamo</p>
+    <h1 class="h2g rv">Cosa c’è, cosa arriva.</h1>
+    <p class="lead rv"><span>Ovell funziona nel browser con Ovell web e con l’app per Windows, su invito.</span> Qui scriviamo, senza date, cosa è pronto e cosa no.</p>
+  </div>
+</section>
+<section class="lrs">
+  <div class="wrap">
+    <div class="lr rv"><h2>Il prodotto</h2><div>
+<div class="it"><span class="t">Questo sito, in italiano e in inglese</span><span class="st done">Pronto</span></div>
+<div class="it"><span class="t">App per Windows</span><span class="st build">Su invito</span></div>
+<div class="it"><span class="t">Ovell web: profilo, documenti, archivio e chiamate nel browser</span><span class="st build">Su invito</span></div>
+<div class="it"><span class="t">Accesso con l’account Ovell</span><span class="st done">Pronto</span></div>
+<div class="it"><span class="t">L’app per Windows si aggiorna da sola</span><span class="st done">Pronto</span></div>
+<div class="it"><span class="t">Su Mac, nel browser (Chrome o Edge)</span><span class="st done">Pronto</span></div>
+<div class="it"><span class="t">App per Mac</span><span class="st later">Dopo</span></div>
+    </div></div>
+    <div class="lr rv"><h2>La tua AI</h2><div>
+<div class="it"><span class="t">Claude con Claude Code</span><span class="st done">Pronto</span></div>
+<div class="it"><span class="t">ChatGPT con Codex</span><span class="st done">Pronto</span></div>
+<div class="it"><span class="t">Altri modelli con chiave API</span><span class="st build">In costruzione</span></div>
+<div class="it"><span class="t">Grok con Grok Build</span><span class="st later">Dopo</span></div>
+<div class="it"><span class="t">Connettore MCP per Claude Code, Claude Desktop e Codex</span><span class="st done">Pronto</span></div>
+<div class="it"><span class="t">Connettore MCP per i siti di Claude e ChatGPT</span><span class="st later">Dopo</span></div>
+    </div></div>
+  </div>
+</section>
+<section class="close">
+  <div class="wrap">
+    <div class="card rv">
+      <p class="over">Vuoi provare Ovell?</p>
+      <h2 class="h2">Porta Ovell nella tua<br>prossima chiamata.</h2>
+      <p class="lead">Richiedi un invito per provare Ovell.</p>
+      <div class="btns"><a class="btn btn-red" href="/accedi">Richiedi accesso</a><a class="btn btn-line" href="/come-funziona">Come funziona</a></div>
+      <p class="note">Nel browser, anche da Mac, e con l’app per Windows.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><a class="logo" href="/" aria-label="Ovell"><img src="/assets/marchio/logo.svg" alt="Ovell"></a><p class="riga">Il copilota per le telefonate di vendita. Su invito.</p></div>
+      <div><h3>Prodotto</h3><ul><li><a href="/come-funziona">Come funziona</a></li><li><a href="/settori">Settori</a></li><li><a href="/la-tua-ai">La tua AI</a></li><li><a href="/mcp">Connettore MCP</a></li><li><a href="/scarica">Scarica</a></li></ul></div>
+      <div><h3>Risorse</h3><ul><li><a href="/novita" aria-current="page">A che punto siamo</a></li><li><a href="/chi-siamo">Chi c’è dietro</a></li><li><a href="/domande">Domande</a></li><li><a href="/accedi">Accedi</a></li></ul></div>
+      <div><h3>Legale</h3><ul><li><a href="/privacy">Privacy</a></li><li><a href="/termini">Termini</a></li></ul></div>
+    </div>
+    <p class="fnota">Ovell non è open source. Ovell non è un prodotto di Anthropic, OpenAI o xAI.</p>
+  </div>
+  <div class="mark" aria-hidden="true"><img src="/assets/marchio/logo.svg" alt=""></div>
+</footer>
+</div>
+<div class="reveal" aria-hidden="true"><img src="/assets/arte/cornetta.webp" alt=""></div>
+
+<script>
+(function(){
+  var RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var rv=$$('.rv');
+  if('IntersectionObserver' in window&&!RM){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:0.05});
+    rv.forEach(function(n){io.observe(n)});
+  }else rv.forEach(function(n){n.classList.add('in')});
+  var mb=$('#menu'),mp=$('#mpanel');
+  function mset(o,back){mp.hidden=!o;mb.setAttribute('aria-expanded',o?'true':'false');if(!o&&back)mb.focus()}
+  mb.addEventListener('click',function(){mset(mp.hidden)});
+  $$('a',mp).forEach(function(a){a.addEventListener('click',function(){mset(false)})});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mp.hidden)mset(false,true)});
+  addEventListener('resize',function(){if(innerWidth>900&&!mp.hidden)mset(false)});
+  var qs=$$('.qa');
+  qs.forEach(function(q){
+    var b=$('button',q);
+    b.addEventListener('click',function(){
+      var o=!q.classList.contains('open');
+      qs.forEach(function(x){x.classList.remove('open');$('button',x).setAttribute('aria-expanded','false')});
+      if(o){q.classList.add('open');b.setAttribute('aria-expanded','true')}
+    });
+  });
+  var f=$('#siform');
+  if(f){
+    var inp=$('#em'),er=$('#err'),ok=$('#ok');
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      var v=inp.value.trim(),m='';
+      if(!v)m='Scrivi la tua email.';
+      else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))m='Questa email non sembra corretta.';
+      er.textContent=m;
+      if(m){inp.setAttribute('aria-invalid','true');inp.focus();return}
+      inp.removeAttribute('aria-invalid');
+      f.hidden=true;$('#lead').hidden=true;ok.hidden=false;$('#okt').focus();
+    });
+    inp.addEventListener('input',function(){if(er.textContent){er.textContent='';inp.removeAttribute('aria-invalid')}});
+    $('#reset').addEventListener('click',function(){ok.hidden=true;f.hidden=false;$('#lead').hidden=false;inp.focus()});
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ovell, the copilot for sales calls</title>
+<meta name="description" content="The copilot for sales calls. Invite only.">
+<link rel="icon" href="/assets/marchio/segno.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Mona Sans";src:url("/assets/font/mona.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+:root{
+  --red:#C1392B;--ink:#231D19;--paper:#FFFEFB;--text:#3A322C;--sec:#6F655C;--line:#EFE9E0;--ivory:#FBF7EE;
+  --shadow:0 30px 70px -22px rgba(58,50,44,.38),0 8px 22px -8px rgba(58,50,44,.18);
+  --shadow-s:0 18px 44px -18px rgba(58,50,44,.32),0 4px 12px -4px rgba(58,50,44,.12);
+  --sec-y:144px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--text);font-family:"Mona Sans",system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video,svg{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1312px,calc(100% - 64px));margin-inline:auto}
+section[id]{scroll-margin-top:64px}
+
+/* type */
+.h1,.h2g,.hg,.h3{text-wrap:balance}
+.h1,.h2g,.hg{font-weight:440;letter-spacing:-.045em;line-height:1;color:var(--ink)}
+.h1{font-size:clamp(44px,5.7vw,82px);line-height:.98}
+.h2{font-weight:440;letter-spacing:-.045em;line-height:1;color:var(--ink);font-size:clamp(36px,4.2vw,60px);text-wrap:balance}
+.h2g{font-size:clamp(46px,7.4vw,108px);line-height:.97}
+.h3{font-weight:450;letter-spacing:-.035em;line-height:1.08;color:var(--ink);font-size:clamp(26px,2.3vw,32px)}
+.red{color:var(--red)}
+.over{font-size:14px;font-weight:550;letter-spacing:.01em;color:var(--sec);margin-bottom:22px}
+.lead{font-size:clamp(18px,1.5vw,21px);line-height:1.45}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 24px;border-radius:999px;font-weight:550;font-size:16px;text-decoration:none;border:1px solid transparent;transition:transform .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn-red{background:var(--red);color:var(--paper)}
+.btn-red:hover{background:#a92f23}
+.btn-line{border-color:#D9D0C4;color:var(--ink);background:transparent}
+.btn-line:hover{border-color:var(--ink)}
+.btn-sm{min-height:40px;padding:0 18px;font-size:15px}
+
+/* floating header */
+header.top{position:fixed;top:8px;inset-inline:0;z-index:50;pointer-events:none}
+.bar-h{pointer-events:auto;position:relative;width:min(1280px,calc(100% - 32px));height:56px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 10px 0 22px;background:rgba(255,254,251,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px -14px rgba(58,50,44,.28)}
+.top .logo img{height:23px;width:auto}
+.top nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:32px}
+.top nav a{text-decoration:none;font-size:15px;color:var(--sec);padding:10px 2px}
+.top nav a:hover{color:var(--ink)}
+.top .right{display:flex;align-items:center;gap:10px}
+.lang{font-size:14px;color:var(--sec);margin-right:8px;letter-spacing:.02em}
+.lang b{color:var(--ink);font-weight:600}
+.menu{display:none;width:44px;height:44px;border-radius:50%;place-items:center}
+.menu svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round}
+.menu .x{display:none}.menu[aria-expanded="true"] .x{display:block}.menu[aria-expanded="true"] .o{display:none}
+.mpanel{display:none}
+
+.page{position:relative;z-index:0;background:var(--paper);margin-bottom:260px}
+
+/* 1. HERO SCENE */
+.scene-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:stretch}
+.bA,.bB{display:flex;flex-direction:column;justify-content:center}
+.bA{min-height:86svh;padding:88px 0 40px}
+.bB{min-height:92svh;padding:40px 0 64px}
+.pills{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.pill{display:inline-flex;align-items:center;height:28px;padding:0 12px;border:1px solid var(--red);color:var(--red);border-radius:999px;font-weight:550;font-size:13px}
+.bA .h1{margin-bottom:30px;max-width:9.5em}
+.bA .lead{color:var(--text);margin-bottom:34px}
+.bA .lead span{display:block}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.note{font-size:14px;color:var(--sec);margin-top:18px}
+.bB .h2{margin-bottom:40px}
+.rows{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:24px;padding:28px 0;border-bottom:1px solid var(--line);font-size:clamp(18px,1.5vw,21px);line-height:1.4;color:var(--sec)}
+.row strong{color:var(--ink);font-weight:600}
+.row svg{flex:none;width:44px;height:44px;stroke:var(--ink);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.row svg .a{stroke:var(--red)}
+
+.stagecol{position:relative}
+.stage{position:sticky;top:80px;display:grid;width:min(100%,calc((100svh - 96px) * 1100 / 1120));aspect-ratio:1100/1120;max-height:calc(100svh - 96px)}
+.stage>*{grid-area:1/1}
+.tile{border-radius:22px;overflow:hidden;background:var(--line);box-shadow:var(--shadow-s)}
+.tile img{width:100%;height:100%;object-fit:cover}
+.t-onda{width:56%;aspect-ratio:1/1;justify-self:end;align-self:start;transform:translate(8%,2%)}
+.t-corn{width:56%;aspect-ratio:1/1;justify-self:end;align-self:end;transform:translate(8%,-3%)}
+.t-app{width:42%;aspect-ratio:4/5;justify-self:start;align-self:center;transform:translate(-30%,4%)}
+.win{border-radius:16px;overflow:hidden;background:#fff;box-shadow:var(--shadow);border:1px solid rgba(58,50,44,.08)}
+.appwin{position:relative;width:82%;aspect-ratio:1100/1120;align-self:center;justify-self:center;z-index:2}
+.appwin img{position:absolute;left:0;top:0;width:163.64%;max-width:none;height:auto}
+.appwin .wipe{position:absolute;left:0;right:0;top:8.5%;height:48.6%;overflow:hidden}
+.appwin .wipe img{top:-17.5%}
+
+/* 2. GIANT LINE + FILM */
+.giant{position:relative;z-index:1;text-align:center;padding:110px 0 96px;background:var(--paper)}
+.giant .hg{font-size:min(9vw,132px);max-width:11em;margin-inline:auto;line-height:.98}
+.film{position:relative;z-index:2;background:var(--ink);color:var(--paper);padding:48px 0 112px}
+.fwrap{width:min(1200px,calc(100% - 64px),calc((100svh - 128px) * 16 / 9));margin-inline:auto}
+.frame{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 40px 90px -30px rgba(0,0,0,.7)}
+.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer}
+.play{position:absolute;left:50%;top:50%;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;background:var(--red);display:grid;place-items:center;transition:opacity .25s,transform .25s;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.play:hover{transform:scale(1.06)}
+.play svg{width:30px;height:30px;fill:var(--paper);margin-left:4px}
+.frame.playing .play{opacity:0;pointer-events:none}
+.snd{position:absolute;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;background:rgba(35,29,25,.72);backdrop-filter:blur(6px);display:grid;place-items:center}
+.snd svg{width:22px;height:22px;stroke:var(--paper);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.snd .on{display:none}.snd.unm .on{display:block}.snd.unm .off{display:none}
+.chaps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:40px}
+.chap{text-align:left;opacity:.55;transition:opacity .3s;padding:0 0 4px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;align-self:start}
+.chap.cur{opacity:1}
+.chap:hover{opacity:.85}.chap.cur:hover{opacity:1}
+.bar{height:2px;background:rgba(255,254,251,.22);margin-bottom:22px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--paper)}
+.chap .passo{display:block;font-size:14px;font-weight:550;color:var(--paper);opacity:.7;margin-bottom:12px}
+.chap .ch{display:block;font-size:clamp(24px,2.2vw,30px);font-weight:450;letter-spacing:-.035em;line-height:1.08;margin-bottom:14px}
+.chap .cp{display:block;font-size:16px;line-height:1.5;color:rgba(255,254,251,.78)}
+.film :focus-visible{outline-color:var(--paper)}
+
+/* 3. DOMANDA GIUSTA */
+.dg{padding:var(--sec-y) 0}
+.dg .wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:56px;align-items:center}
+.dg .h2g{margin-bottom:36px}
+.dg p.lead{color:var(--text);max-width:30em}
+.firma{display:flex;align-items:center;gap:14px;margin-top:36px;font-size:15px;color:var(--sec)}
+.firma:before{content:"";width:28px;height:1px;background:var(--sec)}
+.slipstage{position:relative;padding:64px 40px 76px}
+.art{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:var(--line)}
+.art img{width:100%;height:100%;object-fit:cover}
+.slip{position:relative;background:var(--paper);border-radius:16px;padding:26px 26px 28px;box-shadow:var(--shadow);transform:rotate(-1.2deg)}
+.slip .meta{display:flex;justify-content:space-between;font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:13px;color:var(--sec);padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.slip .lab{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:12px;color:var(--sec);margin-bottom:10px;letter-spacing:.02em}
+.slip .quote{font-size:clamp(19px,1.6vw,23px);line-height:1.28;letter-spacing:-.02em;color:var(--ink);font-weight:450}
+.slip mark{background:transparent;color:inherit;border-radius:4px;padding:1px 2px;margin:0 -2px;transition:background .4s}
+.slip.rev mark{background:rgba(193,57,43,.17)}
+.sug{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s ease,opacity .4s;opacity:0}
+.slip.rev .sug{grid-template-rows:1fr;opacity:1}
+.sug>div{overflow:hidden}
+.sug .in{margin-top:20px;padding:16px 18px;background:var(--ivory);border-radius:12px;border-left:3px solid var(--red)}
+.sug .lab{color:var(--red);margin-bottom:6px}
+.sug p{font-size:17px;line-height:1.45;color:var(--ink)}
+.dark{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;margin-top:24px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:550;font-size:15px}
+.dark:hover{background:#000}
+.wavestrip{position:absolute;right:26px;bottom:26px;width:190px;height:34px;background:var(--red);padding:0 10px;display:flex;align-items:center;gap:2px;transform:rotate(-1.5deg);box-shadow:var(--shadow-s)}
+.wavestrip i{flex:1;background:var(--paper);border-radius:1px;min-width:1px}
+
+/* 4. CHAT */
+.chat{background:var(--red);color:var(--paper);padding:136px 0 144px}
+.chat .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
+.chat .over{color:rgba(255,254,251,.8)}
+.chat .h2g{color:var(--paper)}
+.box{background:var(--paper);border-radius:24px;padding:36px 36px 28px;box-shadow:0 28px 60px -26px rgba(35,29,25,.55);min-height:330px;display:flex;flex-direction:column;justify-content:space-between}
+.typed{min-height:3.6em;font-size:clamp(22px,2.4vw,34px);letter-spacing:-.03em;line-height:1.2;color:var(--ink);font-weight:430}
+.caret{display:inline-block;width:2px;height:1em;background:var(--red);margin-left:3px;vertical-align:-.12em;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.boxfoot{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid #D9D0C4;border-radius:999px;font-size:14px;font-weight:550;color:var(--ink)}
+.send{width:48px;height:48px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none}
+.send svg{width:20px;height:20px;stroke:var(--paper);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.send:hover{background:#a92f23}
+.resp{margin-top:0;font-size:18px;line-height:1.45;color:var(--paper);opacity:0;transform:translateY(8px);transition:.4s;height:0;overflow:hidden}
+.resp.show{opacity:1;transform:none;height:auto;min-height:3em;margin-top:22px}
+.chat :focus-visible{outline-color:var(--paper)}
+.chat .send:focus-visible{outline-color:var(--ink)}
+
+/* 5/6. FEATURES + MCP */
+.feat{padding:var(--sec-y) 0 calc(var(--sec-y) * .6)}
+.feat .h2g{margin-bottom:40px}
+.feat .over,.mcp .over{margin-bottom:24px}
+.frow{margin-top:120px}
+.frow:first-of-type{margin-top:104px}
+.fhead{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;padding-top:32px;border-top:1px solid var(--line)}
+.fhead .h3{font-size:clamp(26px,2.4vw,34px)}
+.fhead .fs{font-size:clamp(18px,1.5vw,22px);line-height:1.4;color:var(--sec)}
+.fhead .fs small{display:block;margin-top:16px;font-size:15px;line-height:1.5}
+.fband{position:relative;height:560px;margin-top:56px;border-radius:24px;overflow:hidden;background:var(--line)}
+.fband>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fband.short{height:420px}
+.fband .win{position:absolute;left:50%;top:48px;width:min(400px,60%);transform:translateX(-50%)}
+.fband .win img{width:100%;height:auto}
+.card2{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:min(380px,calc(34% + 40px));min-width:320px;background:var(--paper);border-radius:20px;padding:12px 28px 24px;box-shadow:var(--shadow)}
+.tbl{border-top:0}
+.tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);font-size:18px}
+.tr b{color:var(--ink);font-weight:560}
+.tr span{color:var(--sec);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--red);color:var(--red);font-size:12px;font-weight:600;font-style:normal}
+.card2 .nota{font-size:14px;color:var(--sec);margin-top:16px}
+.mcp{padding:calc(var(--sec-y) * .6) 0 var(--sec-y)}
+.mcp .h2g{max-width:12em;margin-bottom:0}
+.mcp .frow{margin-top:72px}
+
+/* 7. FAQ */
+.faq{padding:calc(var(--sec-y) * .5) 0 var(--sec-y)}
+.faq .in{max-width:760px;margin-inline:auto}
+.faq .h2{margin-bottom:48px}
+.qa{border-top:1px solid var(--line)}
+.qa:last-child{border-bottom:1px solid var(--line)}
+.qa button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;text-align:left;padding:24px 0;min-height:64px;font-size:clamp(18px,1.6vw,20px);font-weight:520;color:var(--ink)}
+.qa svg{flex:none;width:20px;height:20px;stroke:var(--sec);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+.qa.open svg{transform:rotate(180deg)}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.qa.open .ans{grid-template-rows:1fr}
+.ans>div{overflow:hidden}
+.ans p{padding:0 40px 26px 0;color:var(--sec)}
+
+/* 8. CLOSING */
+.close{position:relative;padding:140px 0;background:var(--ink) url("/assets/arte/cornetta-azzurro.webp") center/cover no-repeat}
+.card{background:var(--paper);border-radius:24px;padding:56px 52px;width:min(640px,100%);margin-left:max(0px,calc(50% - 440px));box-shadow:var(--shadow)}
+.card .over{margin-bottom:20px}
+.card .h2{font-size:clamp(34px,4vw,52px);margin-bottom:22px}
+.card p.lead{margin-bottom:32px;color:var(--text)}
+
+/* 9. FOOTER */
+footer{padding:96px 0 0;overflow:hidden;background:var(--paper)}
+.fgrid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:48px}
+.fgrid .logo img{height:24px;width:auto;margin-bottom:18px}
+.fgrid .riga{max-width:20em;color:var(--sec);font-size:16px}
+.fgrid h3{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:16px}
+.fgrid ul{list-style:none;margin:0;padding:0}
+.fgrid li a{display:inline-block;padding:6px 0;text-decoration:none;color:var(--sec);font-size:16px}
+.fgrid li a:hover{color:var(--ink)}
+.fnota{margin-top:64px;font-size:14px;color:var(--sec)}
+.mark{margin-top:56px;width:calc(100% - 64px);margin-inline:auto;opacity:.1;padding-bottom:28px}
+.mark img{width:100%;height:auto}
+.reveal{position:fixed;bottom:0;inset-inline:0;height:260px;z-index:-1;overflow:hidden;background:var(--ink)}
+.reveal img{width:100%;height:100%;object-fit:cover}
+
+/* entrance */
+.js .rv{opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease}
+.js .rv.in{opacity:1;transform:none}
+
+/* scroll-driven choreography (desktop only, resting layout above is the fallback) */
+@media (min-width:901px) and (prefers-reduced-motion:no-preference){
+@supports (animation-timeline: scroll()){
+  main{timeline-scope:--doers-under}
+  .film{view-timeline-name:--doers-under}
+  .appwin{animation:shrink-to-sticky linear both;animation-timeline:scroll(root);animation-range:0 100vh}
+  .appwin .wipe{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 33.33%,transparent calc(33.33% + 36px));mask-image:linear-gradient(to bottom,#000 0,#000 33.33%,transparent calc(33.33% + 36px));-webkit-mask-size:100% 300%;mask-size:100% 300%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:wipe linear both;animation-timeline:scroll(root);animation-range:45vh 85vh}
+  .t-corn{animation:float-b linear both,floating-fade-out linear both;animation-timeline:scroll(root),scroll(root);animation-range:54px 504px,540px 720px}
+  .t-onda{animation:float-a linear both,floating-fade-out linear both;animation-timeline:scroll(root),scroll(root);animation-range:0 450px,540px 720px}
+  .t-app{animation:float-c linear both,floating-fade-out linear both;animation-timeline:scroll(root),scroll(root);animation-range:108px 558px,540px 720px}
+  .giant .hg{animation:doers-slide-under linear both;animation-timeline:--doers-under;animation-range:cover 220px cover 660px}
+  @keyframes shrink-to-sticky{0%{transform:translate(3%,-1vh) scale(1.05)}to{transform:translate(0) scale(1)}}
+  @keyframes wipe{0%{-webkit-mask-position:0 60%;mask-position:0 60%}to{-webkit-mask-position:0 0%;mask-position:0 0%}}
+  @keyframes float-b{0%{transform:translate(8%,-3%) scale(1)}to{transform:translate(-14%,-30%) scale(.72)}}
+  @keyframes float-a{0%{transform:translate(8%,2%) scale(1)}to{transform:translate(-14%,30%) scale(.72)}}
+  @keyframes float-c{0%{transform:translate(-30%,4%) scale(1)}to{transform:translate(30%,0) scale(.72)}}
+  @keyframes floating-fade-out{0%{opacity:1}to{opacity:0}}
+  @keyframes doers-slide-under{0%{transform:translateY(0)}to{transform:translateY(135%)}}
+}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rv{opacity:1;transform:none;transition:none}
+  .caret{animation:none}
+  *{transition-duration:.01ms!important}
+}
+
+/* tablet */
+@media (max-width:1000px){
+  .dg .wrap,.chat .wrap{grid-template-columns:1fr;gap:44px}
+  .fgrid{grid-template-columns:repeat(3,1fr)}
+  .fgrid>div:first-child{grid-column:1/-1}
+}
+/* phone and small tablet: no pinning, no float */
+@media (max-width:900px){
+  :root{--sec-y:96px}
+  .top nav,.lang,.top .acc{display:none}
+  .menu{display:grid}
+  .bar-h{padding:0 6px 0 16px}
+  .mpanel{position:absolute;left:0;right:0;top:64px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 40px -24px rgba(58,50,44,.3);padding:8px 16px 16px;pointer-events:auto}
+  .mpanel:not([hidden]){display:block}
+  .mpanel a{display:flex;align-items:center;min-height:48px;text-decoration:none;color:var(--ink);font-size:18px;border-bottom:1px solid var(--line)}
+  .mpanel a:last-child{border:0}
+  .scene-grid{grid-template-columns:1fr;gap:0}
+  .bA{min-height:0;padding:104px 0 40px}
+  .bB{min-height:0;padding:64px 0 24px}
+  .scene-grid .tx{display:contents}
+  .bA{order:1}.stagecol{order:2}.bB{order:3}
+  .stage{position:relative;top:0;display:block;width:100%;aspect-ratio:auto;max-height:none;padding:28px 0 0}
+  .t-onda,.t-app{display:none}
+  .t-corn{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none;box-shadow:none}
+  .appwin{aspect-ratio:4/3;margin:48px 6% 40px;width:88%;position:relative}
+  .appwin img{width:200%;left:-6%;top:-25%}
+  .appwin .wipe{top:0;height:100%}
+  .appwin .wipe img{top:-25%}
+  .appwin .i1{display:none}
+  .giant{padding:72px 0 56px}
+  .giant .hg{font-size:clamp(40px,11.5vw,76px)}
+  .film{padding:40px 0 80px}
+  .fwrap{width:calc(100% - 32px)}
+  .h2g{font-size:clamp(42px,12.5vw,76px)}
+  .feat .h2g,.mcp .h2g{margin-bottom:28px}
+  .fhead{grid-template-columns:1fr;gap:14px}
+  .fband{height:380px;margin-top:36px;border-radius:18px}
+  .fband.short{height:300px}
+  .fband .win{top:28px;width:min(300px,72%)}
+  .fband.ai{height:auto;overflow:visible;background:none;border-radius:0}
+  .fband.ai>img.bg{position:relative;height:240px;border-radius:18px}
+  .card2{position:relative;right:auto;top:auto;transform:none;width:100%;min-width:0;margin-top:16px;padding:6px 18px 18px;box-shadow:var(--shadow-s);border:1px solid var(--line)}
+  .frow{margin-top:80px}
+  .frow:first-of-type{margin-top:64px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .wrap{width:calc(100% - 32px)}
+  .bar-h{height:52px;width:calc(100% - 20px)}
+  header.top{top:6px}
+  .mpanel{top:60px}
+  .lang{display:none}
+  .top .right{gap:6px}
+  .top .logo img{height:20px}
+  .top .btn-sm{padding:0 14px;font-size:14px}
+  .bA .btns .btn{flex:1 1 auto}
+  .row{gap:16px;padding:22px 0}
+  .row svg{width:36px;height:36px}
+  .play{width:64px;height:64px;margin:-32px 0 0 -32px}
+  .play svg{width:22px;height:22px}
+  .snd{right:10px;bottom:10px}
+  .chaps{grid-template-columns:1fr;gap:28px;margin-top:32px}
+  .frame{border-radius:12px}
+  .slipstage{padding:40px 16px 64px}
+  .slip{padding:20px 20px 22px}
+  .wavestrip{width:150px;right:14px;bottom:18px}
+  .chat{padding:80px 0 88px}
+  .chat .wrap{gap:36px}
+  .box{padding:22px 20px 18px;border-radius:18px;min-height:240px}
+  .typed{font-size:23px}
+  .tr{font-size:17px;padding:14px 0}
+  .qa button{padding:18px 0}
+  .ans p{padding-right:0}
+  .close{padding:56px 0}
+  .card{padding:36px 22px;border-radius:18px;margin-left:0}
+  .card .btns .btn{flex:1 1 100%}
+  footer{padding-top:64px}
+  .fgrid{grid-template-columns:1fr 1fr;gap:36px 24px}
+  .fgrid>div:first-child{grid-column:1/-1}
+  .fnota{margin-top:44px}
+  .mark{width:calc(100% - 32px);margin-top:40px}
+  .reveal{height:200px}
+  .page{margin-bottom:200px}
+}
+</style>
+<style>.lang a{color:inherit;text-decoration:none}.lang a:hover{text-decoration:underline}</style><link rel="canonical" href="https://ovell.it/en"><link rel="alternate" hreflang="it" href="https://ovell.it/"><link rel="alternate" hreflang="en" href="https://ovell.it/en">
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<header class="top" id="top">
+  <div class="bar-h">
+    <a class="logo" href="#" aria-label="Ovell"><img src="/assets/marchio/logo.svg" alt="Ovell"></a>
+    <nav aria-label="Main navigation">
+      <a href="#come-funziona">How it works</a>
+      <a href="#domande">Questions</a>
+    </nav>
+    <div class="right">
+      <span class="lang"><a href="/" hreflang="it" lang="it">IT</a> | <b>EN</b></span>
+      <a class="btn btn-line btn-sm acc" href="/en/sign-in">Sign in</a>
+      <a class="btn btn-red btn-sm" href="/en/sign-in">Request access</a>
+      <button class="menu" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mpanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 8h16M4 16h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="mpanel" id="mpanel" hidden>
+      <a href="#come-funziona">How it works</a>
+      <a href="#domande">Questions</a>
+      <a href="/en/sign-in">Sign in</a>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+<main>
+<section class="scene">
+  <div class="wrap scene-grid">
+    <div class="tx">
+      <div class="bA">
+        <div class="pills"><span class="pill">Invite only</span></div>
+        <h1 class="h1">Ovell, your copilot<br><span class="red">for sales calls.</span></h1>
+        <p class="lead"><span>It tells you what to say while you talk.</span><span>No bot joins the call.</span></p>
+        <div class="btns">
+          <a class="btn btn-red" href="/en/sign-in">Request access</a>
+          <a class="btn btn-line" href="#come-funziona">How it works</a>
+        </div>
+        <p class="note">In the browser, Mac included, and with the Windows app.</p>
+      </div>
+      <div class="bB">
+        <p class="over">Less to keep track of. More conversation.</p>
+        <h2 class="h2">Know what to say,<br>while you are saying it.</h2>
+        <div class="rows">
+          <div class="row">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="9" y="14" width="26" height="20" rx="5"/><path d="M22 14V8"/><circle cx="22" cy="6.5" r="1.5"/><circle cx="16.5" cy="23" r="1.6"/><circle cx="27.5" cy="23" r="1.6"/><path d="M17 29h10"/><path class="a" d="M5 40L39 4"/></svg>
+            <p>It uses your computer’s audio, <strong>so no bot joins the call.</strong></p>
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="5" y="9" width="34" height="22" rx="6"/><path d="M13 31l-1 7 8-7"/><path class="a" d="M12 20h20"/></svg>
+            <p><strong>One line only</strong>, large, readable out of the corner of your eye.</p>
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="5" y="8" width="22" height="16" rx="4"/><rect x="17" y="20" width="22" height="16" rx="4"/><path class="a" d="M22 28h12"/></svg>
+            <p>Works with <strong>Teams, Zoom, Meet</strong> and a phone on speaker.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stagecol">
+      <div class="stage">
+        <div class="tile t-onda"><img src="/assets/arte/onda-risograph.webp" alt=""></div>
+        <div class="tile t-corn"><img src="/assets/arte/cornetta.webp" alt=""></div>
+        <div class="tile t-app"><img src="/assets/arte/appunti-risograph.webp" alt=""></div>
+        <div class="win appwin">
+          <img class="i1" src="/assets/app/durante-ascolto.webp" alt="">
+          <div class="wipe"><img class="i2" src="/assets/app/durante-domande.webp" alt="Ovell on a call: three questions to ask now"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="giant">
+  <div class="wrap"><h2 class="hg">One call, from start to finish.</h2></div>
+</section>
+<section class="film" id="come-funziona">
+  <div class="fwrap">
+    <div class="frame" id="frame">
+      <video id="vid" src="/assets/film/film-it.mp4" poster="/assets/film/poster-it.jpg" muted loop playsinline preload="metadata"></video>
+      <button class="play" id="play" aria-label="Watch the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l15-8.5z"/></svg></button>
+      <button class="snd" id="snd" aria-label="Turn sound on">
+        <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+        <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9a4.5 4.5 0 010 6M18.6 6.5a8 8 0 010 11"/></svg>
+      </button>
+    </div>
+    <div class="chaps" id="chaps">
+      <button class="chap cur" data-t="0"><span class="bar"><i></i></span><span class="passo">Before</span><span class="ch">Show up<br>prepared.</span><span class="cp">Write who you are calling and what you want out of it. Ovell gathers what it knows about the person and lists what you need to come away with.</span></button>
+      <button class="chap" data-t="10.6"><span class="bar"><i></i></span><span class="passo">On the call</span><span class="ch">Stay in the<br>conversation.</span><span class="cp">Ovell transcribes, follows where you are and puts the next line in front of you. What you have already learned ticks itself off.</span></button>
+      <button class="chap" data-t="40.05"><span class="bar"><i></i></span><span class="passo">After</span><span class="ch">The notes<br>are already written.</span><span class="cp">When you hang up you find what came out, what is missing and the next step.</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="dg">
+  <div class="wrap">
+    <div class="rv">
+      <h2 class="h2g">The right question,<br><span class="red">while you talk.</span></h2>
+      <p class="lead">You are selling quoting software. The customer has already tried one and got burned.</p>
+      <p class="firma">Try it with a sample call</p>
+    </div>
+    <div class="slipstage rv">
+      <div class="art"><img src="/assets/arte/appunti-risograph.webp" alt=""></div>
+      <div class="slip" id="slip">
+        <div class="meta"><span>Luca Riva</span><span>03:06</span></div>
+        <p class="lab">The customer</p>
+        <p class="quote">“The last software looked easy too. Then making a quote <mark>took me twice as long</mark>. Why should I trust you?”</p>
+        <div class="sug" id="sug" aria-live="polite"><div><div class="in"><p class="lab">Ovell suggests</p><p>What did you find yourself doing on day one that nobody had shown you in the demo? I would start there.</p></div></div></div>
+        <button class="dark" id="rev" aria-expanded="false">What do I answer?</button>
+      </div>
+      <div class="wavestrip" id="wave" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<section class="chat">
+  <div class="wrap">
+    <div class="rv">
+      <p class="over">Ovell chat</p>
+      <h2 class="h2g">Ask before<br>you call.</h2>
+    </div>
+    <div class="rv">
+      <div class="box">
+        <p class="typed" id="typed" aria-hidden="true"><span id="tx">What do we know about Officina Riva?</span><span class="caret"></span></p>
+        <div class="boxfoot">
+          <span class="chip">Customer calls</span>
+          <button class="send" id="send" aria-label="Try the question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
+        </div>
+      </div>
+      <p class="resp" id="resp" role="status">In Ovell you ask questions about your calls. This is a demo: nothing is sent.</p>
+    </div>
+  </div>
+</section>
+
+<section class="feat">
+  <div class="wrap">
+    <h2 class="h2g rv">It knows what<br>you sell.</h2>
+    <a class="btn btn-red rv" href="/en/sign-in">Request access</a>
+
+    <div class="frow rv">
+      <div class="fhead">
+        <h3 class="h3">Your profile, on the web</h3>
+        <div class="fs">Drop in your price list, deck and case studies. Ovell uses them to suggest what to say, in your words and with your prices.<small><span>On the web you find your profile, documents and archive, and you make calls from the browser.</span> The light Windows app listens to your microphone and computer audio without joining the meeting. On speakerphone it cannot tell who is speaking.</small></div>
+      </div>
+      <div class="fband">
+        <img class="bg" src="/assets/arte/cornetta-azzurro.webp" alt="" loading="lazy">
+        <div class="win"><img src="/assets/app/profilo-documenti.webp" alt="Your profile" loading="lazy"></div>
+      </div>
+    </div>
+
+    <div class="frow rv">
+      <div class="fhead">
+        <h3 class="h3">Your AI, your subscription.</h3>
+        <div class="fs">The app on your computer starts the tool you already use. Ovell does not pay for it and does not see your passwords.</div>
+      </div>
+      <div class="fband ai">
+        <img class="bg" src="/assets/arte/momenti-vendita.webp" alt="" loading="lazy">
+        <div class="card2">
+          <div class="tbl">
+            <div class="tr"><b>Claude</b><span>Claude Code</span></div>
+            <div class="tr"><b>ChatGPT</b><span>Codex</span></div>
+            <div class="tr"><b>Other models</b><span>API key</span></div>
+            <div class="tr"><b>Grok</b><span>Grok Build <em class="tag">Coming soon</em></span></div>
+          </div>
+          <p class="nota">Ovell is not a product of these companies.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mcp">
+  <div class="wrap">
+    <p class="over rv">Ovell MCP connector</p>
+    <h2 class="h2g rv">Bring your calls into your AI.</h2>
+    <div class="frow rv">
+      <div class="fhead">
+        <h3 class="h3">No more copying transcripts by hand.</h3>
+        <div class="fs">Connect Ovell to Claude Code, Claude Desktop or Codex: your AI reads your calls and prepares you for the next one.</div>
+      </div>
+      <div class="fband short"><img class="bg" src="/assets/arte/onda-risograph.webp" alt="" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="domande">
+  <div class="wrap"><div class="in">
+    <p class="over rv">Questions</p>
+    <h2 class="h2 rv">Short answers.</h2>
+    <div class="rv" id="faq">
+      <div class="qa"><button aria-expanded="false">How much does it cost?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ans"><div><p>It is free. Ovell does not ask you for money. You pay for the AI through the subscription you already have.</p></div></div></div>
+      <div class="qa"><button aria-expanded="false">Which AI do I need?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ans"><div><p>A Claude or ChatGPT subscription, or an API key. Grok coming soon.</p></div></div></div>
+      <div class="qa"><button aria-expanded="false">Does a bot join the meeting?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ans"><div><p>No. Ovell hears your microphone and your computer’s audio. Nobody sees an extra participant.</p></div></div></div>
+      <div class="qa"><button aria-expanded="false">Does it work with Teams, Zoom and Meet?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ans"><div><p>Yes, it listens to your computer’s audio and your microphone. With a phone on speaker it cannot tell who is speaking: every line shows up as “Voice”.</p></div></div></div>
+      <div class="qa"><button aria-expanded="false">Does the person I call need to know?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ans"><div><p>Yes. The people you talk to need to know the call is being transcribed, and where the law requires it you need their consent.</p></div></div></div>
+      <div class="qa"><button aria-expanded="false">Where do my calls end up?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ans"><div><p>The transcript and notes are in your archive. What you send to your AI follows the rules of your subscription. <span>Calls are sent to Ovell to improve the service.</span></p></div></div></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="close">
+  <div class="wrap">
+    <div class="card rv">
+      <p class="over">For your next call</p>
+      <h2 class="h2">Bring Ovell into your<br>next call.</h2>
+      <p class="lead">Request an invite to try Ovell.</p>
+      <div class="btns"><a class="btn btn-red" href="/en/sign-in">Request access</a><a class="btn btn-line" href="#come-funziona">How it works</a></div>
+      <p class="note">In the browser, Mac included, and with the Windows app.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><a class="logo" href="#" aria-label="Ovell"><img src="/assets/marchio/logo.svg" alt="Ovell"></a><p class="riga">The copilot for sales calls. Invite only.</p></div>
+      <div><h3>Product</h3><ul><li><a href="/en/how-it-works">How it works</a></li><li><a href="/en/sectors">Industries</a></li><li><a href="/en/your-ai">Your AI</a></li><li><a href="/en/mcp">MCP connector</a></li><li><a href="/en/download">Download</a></li></ul></div>
+      <div><h3>Resources</h3><ul><li><a href="/en/status">Where we are</a></li><li><a href="/en/about">Who is behind it</a></li><li><a href="/en/faq">Questions</a></li><li><a href="/en/sign-in">Sign in</a></li></ul></div>
+      <div><h3>Legal</h3><ul><li><a href="/en/privacy">Privacy</a></li><li><a href="/en/terms">Terms</a></li></ul></div>
+    </div>
+    <p class="fnota">Ovell is not open source. Ovell is not a product of Anthropic, OpenAI or xAI.</p>
+  </div>
+  <div class="mark" aria-hidden="true"><img src="/assets/marchio/logo.svg" alt=""></div>
+</footer>
+</div>
+<div class="reveal" aria-hidden="true"><img src="/assets/arte/cornetta.webp" alt=""></div>
+
+<script>
+(function(){
+  var RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+  /* entrance, once */
+  var rv=$$('.rv');
+  if('IntersectionObserver' in window&&!RM){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:0.05});
+    rv.forEach(function(n){io.observe(n)});
+  }else rv.forEach(function(n){n.classList.add('in')});
+
+  /* film */
+  var v=$('#vid'),fr=$('#frame'),pl=$('#play'),sn=$('#snd'),chs=$$('.chap'),userPaused=false;
+  function dur(){return isFinite(v.duration)&&v.duration>1?v.duration:58.45}
+  function upd(){
+    var t=v.currentTime,d=dur(),b=[0,10.6,40.05,d],cur=0;
+    for(var i=0;i<3;i++){if(t>=b[i])cur=i}
+    chs.forEach(function(c,i){
+      var p=i<cur?1:i>cur?0:Math.min(1,Math.max(0,(t-b[i])/(b[i+1]-b[i])));
+      $('i',c).style.width=(p*100)+'%';
+      c.classList.toggle('cur',i===cur);
+      if(i===cur)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current');
+    });
+  }
+  var raf=0;
+  function loop(){upd();raf=requestAnimationFrame(loop)}
+  v.addEventListener('play',function(){fr.classList.add('playing');cancelAnimationFrame(raf);loop()});
+  v.addEventListener('pause',function(){fr.classList.remove('playing');cancelAnimationFrame(raf);upd()});
+  v.addEventListener('seeked',upd);v.addEventListener('loadedmetadata',upd);
+  function play(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
+  pl.addEventListener('click',function(){userPaused=false;play()});
+  v.addEventListener('click',function(){if(v.paused){userPaused=false;play()}else{userPaused=true;v.pause()}});
+  sn.addEventListener('click',function(){
+    v.muted=!v.muted;sn.classList.toggle('unm',!v.muted);
+    sn.setAttribute('aria-label',v.muted?'Turn sound on':'Turn sound off');
+  });
+  chs.forEach(function(c){c.addEventListener('click',function(){
+    v.currentTime=parseFloat(c.getAttribute('data-t'));userPaused=false;play();upd();
+  })});
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      var e=es[0];
+      if(e.isIntersecting&&e.intersectionRatio>=0.4){if(!RM&&!userPaused)play()}
+      else if(!v.paused)v.pause();
+    },{threshold:[0,0.4,0.6,1]}).observe(fr);
+  }
+  upd();
+
+  /* la domanda giusta */
+  var slip=$('#slip'),rb=$('#rev');
+  rb.addEventListener('click',function(){
+    var on=slip.classList.toggle('rev');
+    rb.textContent=on?'Replay the line':'What do I answer?';
+    rb.setAttribute('aria-expanded',on);
+  });
+  var w=$('#wave'),h=[.3,.6,.4,.8,.5,.9,.35,.7,.5,.95,.4,.6,.3,.75,.55,.85,.4,.65,.3,.7,.5,.9,.35,.6,.45,.8,.3,.55,.7,.4,.85,.5,.6,.35,.75,.45];
+  h.forEach(function(x){var i=document.createElement('i');i.style.height=(x*70)+'%';w.appendChild(i)});
+
+  /* chat typewriter */
+  var Q=["What do we know about Officina Riva?","What objections did they raise last time?","What should I ask them this time?"];
+  var tx=$('#tx'),qi=0,run=false,tm;
+  function type(){
+    var s=Q[qi],n=0;
+    (function step(){
+      tx.textContent=s.slice(0,n);
+      if(n<s.length){n++;tm=setTimeout(step,48)}
+      else tm=setTimeout(function(){erase(s)},1900);
+    })();
+  }
+  function erase(s){
+    var n=s.length;
+    (function step(){
+      tx.textContent=s.slice(0,n);
+      if(n>0){n--;tm=setTimeout(step,18)}
+      else{qi=(qi+1)%Q.length;tm=setTimeout(type,350)}
+    })();
+  }
+  if(!RM&&'IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      if(es[0].isIntersecting){if(!run){run=true;tx.textContent='';type()}}
+      else if(run){run=false;clearTimeout(tm);tx.textContent=Q[qi]}
+    },{threshold:0.3}).observe($('.box'));
+  }
+  $('#send').addEventListener('click',function(){$('#resp').classList.add('show')});
+
+  /* phone menu */
+  var mb=$('#menu'),mp=$('#mpanel');
+  function mset(o,back){mp.hidden=!o;mb.setAttribute('aria-expanded',o?'true':'false');if(!o&&back)mb.focus()}
+  mb.addEventListener('click',function(){mset(mp.hidden)});
+  $$('a',mp).forEach(function(a){a.addEventListener('click',function(){mset(false)})});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mp.hidden)mset(false,true)});
+  addEventListener('resize',function(){if(innerWidth>900&&!mp.hidden)mset(false)});
+
+  /* faq */
+  var qs=$$('.qa');
+  qs.forEach(function(q){
+    var b=$('button',q);
+    b.addEventListener('click',function(){
+      var o=!q.classList.contains('open');
+      qs.forEach(function(x){x.classList.remove('open');$('button',x).setAttribute('aria-expanded','false')});
+      if(o){q.classList.add('open');b.setAttribute('aria-expanded','true')}
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works | Ovell</title>
+<meta name="description" content="What Ovell does before, during and after a call.">
+<link rel="icon" href="/assets/marchio/segno.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Mona Sans";src:url("/assets/font/mona.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+:root{
+  --red:#C1392B;--ink:#231D19;--paper:#FFFEFB;--text:#3A322C;--sec:#6F655C;--line:#EFE9E0;--ivory:#FBF7EE;
+  --shadow:0 30px 70px -22px rgba(58,50,44,.38),0 8px 22px -8px rgba(58,50,44,.18);
+  --shadow-s:0 18px 44px -18px rgba(58,50,44,.32),0 4px 12px -4px rgba(58,50,44,.12);
+  --sec-y:144px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--text);font-family:"Mona Sans",system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video,svg{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1312px,calc(100% - 64px));margin-inline:auto}
+section[id]{scroll-margin-top:64px}
+
+/* type */
+.h1,.h2g,.hg,.h3{text-wrap:balance}
+.h1,.h2g,.hg{font-weight:440;letter-spacing:-.045em;line-height:1;color:var(--ink)}
+.h1{font-size:clamp(44px,5.7vw,82px);line-height:.98}
+.h2{font-weight:440;letter-spacing:-.045em;line-height:1;color:var(--ink);font-size:clamp(36px,4.2vw,60px);text-wrap:balance}
+.h2g{font-size:clamp(46px,7.4vw,108px);line-height:.97}
+.h3{font-weight:450;letter-spacing:-.035em;line-height:1.08;color:var(--ink);font-size:clamp(26px,2.3vw,32px)}
+.red{color:var(--red)}
+.over{font-size:14px;font-weight:550;letter-spacing:.01em;color:var(--sec);margin-bottom:22px}
+.lead{font-size:clamp(18px,1.5vw,21px);line-height:1.45}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 24px;border-radius:999px;font-weight:550;font-size:16px;text-decoration:none;border:1px solid transparent;transition:transform .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn-red{background:var(--red);color:var(--paper)}
+.btn-red:hover{background:#a92f23}
+.btn-line{border-color:#D9D0C4;color:var(--ink);background:transparent}
+.btn-line:hover{border-color:var(--ink)}
+.btn-sm{min-height:40px;padding:0 18px;font-size:15px}
+
+/* floating header */
+header.top{position:fixed;top:8px;inset-inline:0;z-index:50;pointer-events:none}
+.bar-h{pointer-events:auto;position:relative;width:min(1280px,calc(100% - 32px));height:56px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 10px 0 22px;background:rgba(255,254,251,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px -14px rgba(58,50,44,.28)}
+.top .logo img{height:23px;width:auto}
+.top nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:32px}
+.top nav a{text-decoration:none;font-size:15px;color:var(--sec);padding:10px 2px}
+.top nav a:hover{color:var(--ink)}
+.top .right{display:flex;align-items:center;gap:10px}
+.lang{font-size:14px;color:var(--sec);margin-right:8px;letter-spacing:.02em}
+.lang b{color:var(--ink);font-weight:600}
+.menu{display:none;width:44px;height:44px;border-radius:50%;place-items:center}
+.menu svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round}
+.menu .x{display:none}.menu[aria-expanded="true"] .x{display:block}.menu[aria-expanded="true"] .o{display:none}
+.mpanel{display:none}
+
+.page{position:relative;z-index:0;background:var(--paper);margin-bottom:260px}
+/* da index.html */
+.pills{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.pill{display:inline-flex;align-items:center;height:28px;padding:0 12px;border:1px solid var(--red);color:var(--red);border-radius:999px;font-weight:550;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.note{font-size:14px;color:var(--sec);margin-top:18px}
+.rows{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:24px;padding:28px 0;border-bottom:1px solid var(--line);font-size:clamp(18px,1.5vw,21px);line-height:1.4;color:var(--sec)}
+.row strong{color:var(--ink);font-weight:600}
+.row svg{flex:none;width:44px;height:44px;stroke:var(--ink);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.row svg .a{stroke:var(--red)}
+.win{border-radius:16px;overflow:hidden;background:#fff;box-shadow:var(--shadow);border:1px solid rgba(58,50,44,.08)}
+.slipstage{position:relative;padding:64px 40px 76px}
+.art{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:var(--line)}
+.art img{width:100%;height:100%;object-fit:cover}
+.slip{position:relative;background:var(--paper);border-radius:16px;padding:26px 26px 28px;box-shadow:var(--shadow);transform:rotate(-1.2deg)}
+.slip .meta{display:flex;justify-content:space-between;font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:13px;color:var(--sec);padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.slip .lab{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:12px;color:var(--sec);margin-bottom:10px;letter-spacing:.02em}
+.slip .quote{font-size:clamp(19px,1.6vw,23px);line-height:1.28;letter-spacing:-.02em;color:var(--ink);font-weight:450}
+.slip mark{background:transparent;color:inherit;border-radius:4px;padding:1px 2px;margin:0 -2px;transition:background .4s}
+.slip.rev mark{background:rgba(193,57,43,.17)}
+.sug{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s ease,opacity .4s;opacity:0}
+.slip.rev .sug{grid-template-rows:1fr;opacity:1}
+.sug>div{overflow:hidden}
+.sug .in{margin-top:20px;padding:16px 18px;background:var(--ivory);border-radius:12px;border-left:3px solid var(--red)}
+.sug .lab{color:var(--red);margin-bottom:6px}
+.sug p{font-size:17px;line-height:1.45;color:var(--ink)}
+.box{background:var(--paper);border-radius:24px;padding:36px 36px 28px;box-shadow:0 28px 60px -26px rgba(35,29,25,.55);min-height:330px;display:flex;flex-direction:column;justify-content:space-between}
+.typed{min-height:3.6em;font-size:clamp(22px,2.4vw,34px);letter-spacing:-.03em;line-height:1.2;color:var(--ink);font-weight:430}
+.caret{display:inline-block;width:2px;height:1em;background:var(--red);margin-left:3px;vertical-align:-.12em;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.boxfoot{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid #D9D0C4;border-radius:999px;font-size:14px;font-weight:550;color:var(--ink)}
+.send{width:48px;height:48px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none}
+.send svg{width:20px;height:20px;stroke:var(--paper);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.send:hover{background:#a92f23}
+.tbl{border-top:0}
+.tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);font-size:18px}
+.tr b{color:var(--ink);font-weight:560}
+.tr span{color:var(--sec);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--red);color:var(--red);font-size:12px;font-weight:600;font-style:normal}
+/* 8. CLOSING */
+.close{position:relative;padding:140px 0;background:var(--ink) url("/assets/arte/cornetta-azzurro.webp") center/cover no-repeat}
+.card{background:var(--paper);border-radius:24px;padding:56px 52px;width:min(640px,100%);margin-left:max(0px,calc(50% - 440px));box-shadow:var(--shadow)}
+.card .over{margin-bottom:20px}
+.card .h2{font-size:clamp(34px,4vw,52px);margin-bottom:22px}
+.card p.lead{margin-bottom:32px;color:var(--text)}
+/* 9. FOOTER */
+footer{padding:96px 0 0;overflow:hidden;background:var(--paper)}
+.fgrid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:48px}
+.fgrid .logo img{height:24px;width:auto;margin-bottom:18px}
+.fgrid .riga{max-width:20em;color:var(--sec);font-size:16px}
+.fgrid h3{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:16px}
+.fgrid ul{list-style:none;margin:0;padding:0}
+.fgrid li a{display:inline-block;padding:6px 0;text-decoration:none;color:var(--sec);font-size:16px}
+.fgrid li a:hover{color:var(--ink)}
+.fnota{margin-top:64px;font-size:14px;color:var(--sec)}
+.mark{margin-top:56px;width:calc(100% - 64px);margin-inline:auto;opacity:.1;padding-bottom:28px}
+.mark img{width:100%;height:auto}
+.reveal{position:fixed;bottom:0;inset-inline:0;height:260px;z-index:-1;overflow:hidden;background:var(--ink)}
+.reveal img{width:100%;height:100%;object-fit:cover}
+/* entrance */
+.js .rv{opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease}
+.js .rv.in{opacity:1;transform:none}
+
+/* pagine interne */
+.top nav a[aria-current="page"]{color:var(--ink)}
+.fgrid li a[aria-current="page"]{color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hero{padding:152px 0 var(--sec-y)}
+.hero .h1{font-size:clamp(44px,6.2vw,92px);line-height:.97;margin-bottom:30px}
+.hero .lead{color:var(--text);max-width:30em}
+.hero .h2g{margin-bottom:34px;max-width:11em}
+.hero2{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
+.htile{position:relative;border-radius:24px;overflow:hidden;background:var(--line);box-shadow:var(--shadow-s)}
+.htile>img.bg{width:100%;height:100%;object-fit:cover}
+.sec{padding:0 0 var(--sec-y)}
+.lrow{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;padding:32px 0 0;border-top:1px solid var(--line)}
+.lrow+.lrow{margin-top:72px}
+.lrow .fs{font-size:clamp(18px,1.5vw,22px);line-height:1.4;color:var(--sec)}
+.qc{background:var(--ivory);border:1px solid var(--line);border-radius:20px;padding:32px 28px 34px}
+.qc .h3{font-size:clamp(22px,2vw,27px);margin-bottom:12px}
+.qc p{color:var(--sec);font-size:17px;line-height:1.5}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.shead{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;padding-top:32px;border-top:1px solid var(--line);margin-bottom:56px}
+.shead .h2{font-size:clamp(32px,3.6vw,52px)}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.st{border-top:1px solid var(--line);padding-top:26px}
+.st .n{display:block;font-size:clamp(32px,3.2vw,46px);font-weight:440;letter-spacing:-.045em;line-height:1;color:var(--red);margin-bottom:22px}
+.st .h3{margin-bottom:12px;font-size:clamp(22px,2vw,27px)}
+.st p{color:var(--sec);font-size:17px;line-height:1.5}
+.faqlink{padding:0 0 var(--sec-y)}
+.faqlink .in{display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap;padding-top:32px;border-top:1px solid var(--line)}
+@media (max-width:900px){
+  .hero{padding:112px 0 var(--sec-y)}
+  .hero2{grid-template-columns:1fr;gap:40px}
+  .lrow,.shead{grid-template-columns:1fr;gap:14px}
+  .shead{margin-bottom:36px}
+  .cards3,.steps3{grid-template-columns:1fr}
+  .steps3{gap:28px}
+  .lrow+.lrow{margin-top:48px}
+}
+
+
+/* come funziona */
+.hero .htile{aspect-ratio:5/4}
+.hero .htile>img.bg{object-position:50% 50%}
+.flow{display:grid;grid-template-columns:200px 1fr;gap:72px;padding-bottom:var(--sec-y)}
+.idxcol{position:relative}
+.idx{position:sticky;top:120px;display:flex;flex-direction:column;gap:22px}
+.idx a{display:block;text-decoration:none;color:var(--sec);font-size:16px;font-weight:550;letter-spacing:-.01em}
+.idx a:hover{color:var(--ink)}
+.idx .bar{display:block;height:2px;background:var(--line);margin-top:10px;position:relative;overflow:hidden}
+.idx .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink)}
+.idx a.cur{color:var(--ink)}
+.idx a.cur .bar i{width:100%}
+.steps{display:flex;flex-direction:column}
+.step{padding:0 0 128px;scroll-margin-top:96px}
+.step:last-child{padding-bottom:0}
+.step .kk{display:none;font-size:14px;font-weight:550;color:var(--sec);margin-bottom:12px}
+.step .h2{font-size:clamp(34px,3.6vw,52px);margin-bottom:26px;max-width:12em}
+.step p{font-size:clamp(18px,1.5vw,21px);line-height:1.45;color:var(--text);max-width:30em}
+.step p+p{margin-top:16px}
+.panel{position:relative;margin-top:44px;border-radius:24px;overflow:hidden;background:var(--line);padding:44px 0 44px 7%}
+.panel>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.panel .win{position:relative;width:80%}
+.panel .win img{width:100%;height:auto}
+.p1>img.bg{object-position:0% 50%}
+.p2>img.bg{object-position:50% 50%}
+.p3>img.bg{object-position:100% 50%}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.qc .sub{display:inline-flex;align-items:center;height:24px;padding:0 10px;border:1px solid #D9D0C4;border-radius:999px;font-size:12px;font-weight:600;color:var(--sec);margin-bottom:22px}
+.qc .it{padding:18px 0;border-top:1px solid var(--line)}
+.qc .it b{display:block;color:var(--ink);font-weight:600;font-size:18px;margin-bottom:4px}
+.qc .it span{display:block;color:var(--sec);font-size:16px;line-height:1.5}
+.wnote{font-size:14px;color:var(--sec);margin-top:22px}
+@supports (animation-timeline: scroll()){
+@media (min-width:901px) and (prefers-reduced-motion:no-preference){
+  .flow{timeline-scope:--s1,--s2,--s3}
+  .step:nth-child(1){view-timeline:--s1 block}
+  .step:nth-child(2){view-timeline:--s2 block}
+  .step:nth-child(3){view-timeline:--s3 block}
+  .idx a{animation:lab linear both;animation-range:cover 0% cover 100%}
+  .idx a .bar i{animation:fill linear both;animation-range:cover 18% cover 82%}
+  .idx a:nth-child(1),.idx a:nth-child(1) .bar i{animation-timeline:--s1}
+  .idx a:nth-child(2),.idx a:nth-child(2) .bar i{animation-timeline:--s2}
+  .idx a:nth-child(3),.idx a:nth-child(3) .bar i{animation-timeline:--s3}
+  .idx a.cur .bar i{width:0}
+  @keyframes fill{from{width:0}to{width:100%}}
+  @keyframes lab{0%,10%{color:var(--sec)}25%,75%{color:var(--ink)}90%,100%{color:var(--sec)}}
+}
+}
+@media (max-width:900px){
+  .flow{display:block;padding-bottom:var(--sec-y)}
+  .idxcol{display:none}
+  .step{padding-bottom:80px}
+  .step .kk{display:block}
+  .panel{margin-top:32px;padding:24px 0 24px 6%;border-radius:18px}
+  .panel .win{width:84%}
+  .cards2{grid-template-columns:1fr}
+}
+
+
+@media (max-width:1000px){
+  .fgrid{grid-template-columns:repeat(3,1fr)}
+  .fgrid>div:first-child{grid-column:1/-1}
+}
+@media (max-width:900px){
+  :root{--sec-y:96px}
+  .top nav,.lang,.top .acc{display:none}
+  .menu{display:grid}
+  .bar-h{padding:0 6px 0 16px}
+  .mpanel{position:absolute;left:0;right:0;top:64px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 40px -24px rgba(58,50,44,.3);padding:8px 16px 16px;pointer-events:auto}
+  .mpanel:not([hidden]){display:block}
+  .mpanel a{display:flex;align-items:center;min-height:48px;text-decoration:none;color:var(--ink);font-size:18px;border-bottom:1px solid var(--line)}
+  .mpanel a:last-child{border:0}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .wrap{width:calc(100% - 32px)}
+  .bar-h{height:52px;width:calc(100% - 20px)}
+  header.top{top:6px}
+  .mpanel{top:60px}
+  .lang{display:none}
+  .top .right{gap:6px}
+  .top .logo img{height:20px}
+  .top .btn-sm{padding:0 14px;font-size:14px}
+  .row{gap:16px;padding:22px 0}
+  .row svg{width:36px;height:36px}
+  .tr{font-size:17px;padding:14px 0}
+  .close{padding:56px 0}
+  .card{padding:36px 22px;border-radius:18px;margin-left:0}
+  .card .btns .btn{flex:1 1 100%}
+  footer{padding-top:64px}
+  .fgrid{grid-template-columns:1fr 1fr;gap:36px 24px}
+  .fgrid>div:first-child{grid-column:1/-1}
+  .fnota{margin-top:44px}
+  .mark{width:calc(100% - 32px);margin-top:40px}
+  .reveal{height:200px}
+  .page{margin-bottom:200px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rv{opacity:1;transform:none;transition:none}
+  .caret{animation:none}
+  *{transition-duration:.01ms!important}
+}
+
+</style>
+<style>.lang a{color:inherit;text-decoration:none}.lang a:hover{text-decoration:underline}</style><link rel="canonical" href="https://ovell.it/en/how-it-works"><link rel="alternate" hreflang="it" href="https://ovell.it/come-funziona"><link rel="alternate" hreflang="en" href="https://ovell.it/en/how-it-works">
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<header class="top" id="top">
+  <div class="bar-h">
+    <a class="logo" href="/en" aria-label="Ovell"><img src="/assets/marchio/logo.svg" alt="Ovell"></a>
+    <nav aria-label="Main navigation">
+      <a href="/en/how-it-works" aria-current="page">How it works</a>
+      <a href="/en/faq">Questions</a>
+    </nav>
+    <div class="right">
+      <span class="lang"><a href="/come-funziona" hreflang="it" lang="it">IT</a> | <b>EN</b></span>
+      <a class="btn btn-line btn-sm acc" href="/en/sign-in">Sign in</a>
+      <a class="btn btn-red btn-sm" href="/en/sign-in">Request access</a>
+      <button class="menu" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mpanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 8h16M4 16h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="mpanel" id="mpanel" hidden>
+      <a href="/en/how-it-works" aria-current="page">How it works</a>
+      <a href="/en/faq">Questions</a>
+      <a href="/en/sign-in">Sign in</a>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+<main>
+
+<section class="hero">
+  <div class="wrap hero2">
+    <div>
+      <p class="over">How it works</p>
+      <h1 class="h1">Three moments of a call.</h1>
+      <p class="lead">What Ovell does before, during and after. It works in the browser with Ovell web and with the Windows app, invite only.</p>
+    </div>
+    <div class="htile"><img class="bg" src="/assets/arte/momenti-vendita.webp" alt=""></div>
+  </div>
+</section>
+
+<section class="wrap flow" id="momenti">
+  <div class="idxcol"><nav class="idx" id="idx" aria-label="The three moments">
+    <a href="#prima"><span>Before</span><span class="bar"><i></i></span></a>
+    <a href="#durante"><span>During</span><span class="bar"><i></i></span></a>
+    <a href="#dopo"><span>After</span><span class="bar"><i></i></span></a>
+  </nav></div>
+  <div class="steps" id="steps">
+        <article class="step" id="prima">
+          <p class="kk">Before</p>
+          <h2 class="h2">Write who you are calling.</h2>
+          <p>A name, a company, what you want to get. Ovell looks at your profile and documents and prepares the questions to ask.</p>
+          <p>Choose how you are calling: Teams, Zoom, Meet or a phone on speaker. And which AI to use.</p>
+          <div class="panel p1"><img class="bg" src="/assets/arte/momenti-vendita.webp" alt="" loading="lazy"><div class="win"><img src="/assets/app/prima-in-un-minuto.webp" alt="Preparing a call in Ovell" loading="lazy"></div></div>
+        </article>
+        <article class="step" id="durante">
+          <p class="kk">During</p>
+          <h2 class="h2">You talk. Ovell reads along.</h2>
+          <p>The transcript scrolls at the side. In the middle, one line to say, which changes when the conversation changes.</p>
+          <p>On the right, the questions: the ones the other person has already answered tick themselves off.</p>
+          <div class="panel p2"><img class="bg" src="/assets/arte/momenti-vendita.webp" alt="" loading="lazy"><div class="win"><img src="/assets/app/durante-domande.webp" alt="Ovell on a call: three questions to ask now" loading="lazy"></div></div>
+        </article>
+        <article class="step" id="dopo">
+          <p class="kk">After</p>
+          <h2 class="h2">The notes are already written.</h2>
+          <p>When you hang up you find what came out, what is missing and the next step. You read them, fix them, keep them.</p>
+          <div class="panel p3"><img class="bg" src="/assets/arte/momenti-vendita.webp" alt="" loading="lazy"><div class="win"><img src="/assets/app/dopo-riassunto.webp" alt="The call summary in Ovell" loading="lazy"></div></div>
+        </article>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="shead rv"><h2 class="h2">What runs where</h2></div>
+    <div class="cards2 rv">
+      <div class="qc"><h3 class="h3">On your computer</h3><span class="sub">Windows app</span><div class="it"><b>Audio</b><span>It hears your microphone and your computer’s audio, so Teams, Zoom and Meet too.</span></div><div class="it"><b>Transcript</b><span>The conversation turns into text while you talk.</span></div><div class="it"><b>Your AI</b><span>The app starts the tool you already use. The provider processes the text under its own rules.</span></div></div>
+      <div class="qc"><h3 class="h3">On the website</h3><span class="sub">Invite only</span><div class="it"><b>Profile</b><span>What you sell, to whom, and what you want to learn on every call.</span></div><div class="it"><b>Documents</b><span>Price list, deck, case studies. What Ovell uses to make suggestions.</span></div><div class="it"><b>Archive</b><span>Transcripts and notes from past calls.</span></div><div class="it"><b>Sign in</b><span>With your Ovell account.</span></div></div>
+    </div>
+    <p class="wnote rv">Ovell is not open source. Ovell is not a product of Anthropic, OpenAI or xAI.</p>
+  </div>
+</section>
+
+<section class="faqlink">
+  <div class="wrap"><div class="in rv">
+    <h2 class="h2">More questions?</h2>
+    <a class="btn btn-line" href="/en/faq">Read the questions</a>
+  </div></div>
+</section>
+
+<section class="close">
+  <div class="wrap">
+    <div class="card rv">
+      <p class="over">For your next call</p>
+      <h2 class="h2">Bring Ovell into your<br>next call.</h2>
+      <p class="lead">Request an invite to try Ovell.</p>
+      <div class="btns"><a class="btn btn-red" href="/en/sign-in">Request access</a><a class="btn btn-line" href="/en/how-it-works">How it works</a></div>
+      <p class="note">In the browser, Mac included, and with the Windows app.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><a class="logo" href="/en" aria-label="Ovell"><img src="/assets/marchio/logo.svg" alt="Ovell"></a><p class="riga">The copilot for sales calls. Invite only.</p></div>
+      <div><h3>Product</h3><ul><li><a href="/en/how-it-works" aria-current="page">How it works</a></li><li><a href="/en/sectors">Industries</a></li><li><a href="/en/your-ai">Your AI</a></li><li><a href="/en/mcp">MCP connector</a></li><li><a href="/en/download">Download</a></li></ul></div>
+      <div><h3>Resources</h3><ul><li><a href="/en/status">Where we are</a></li><li><a href="/en/about">Who is behind it</a></li><li><a href="/en/faq">Questions</a></li><li><a href="/en/sign-in">Sign in</a></li></ul></div>
+      <div><h3>Legal</h3><ul><li><a href="/en/privacy">Privacy</a></li><li><a href="/en/terms">Terms</a></li></ul></div>
+    </div>
+    <p class="fnota">Ovell is not open source. Ovell is not a product of Anthropic, OpenAI or xAI.</p>
+  </div>
+  <div class="mark" aria-hidden="true"><img src="/assets/marchio/logo.svg" alt=""></div>
+</footer>
+</div>
+<div class="reveal" aria-hidden="true"><img src="/assets/arte/cornetta.webp" alt=""></div>
+
+<script>
+(function(){
+  var RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var rv=$$('.rv');
+  if('IntersectionObserver' in window&&!RM){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:0.05});
+    rv.forEach(function(n){io.observe(n)});
+  }else rv.forEach(function(n){n.classList.add('in')});
+  var mb=$('#menu'),mp=$('#mpanel');
+  function mset(o,back){mp.hidden=!o;mb.setAttribute('aria-expanded',o?'true':'false');if(!o&&back)mb.focus()}
+  mb.addEventListener('click',function(){mset(mp.hidden)});
+  $$('a',mp).forEach(function(a){a.addEventListener('click',function(){mset(false)})});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mp.hidden)mset(false,true)});
+  addEventListener('resize',function(){if(innerWidth>900&&!mp.hidden)mset(false)});
+
+  /* indice: dove non c'e' la timeline scorrevole (o con movimento ridotto) segna il momento corrente */
+  var tl=window.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()');
+  if(!tl||RM){
+    var ia=$$('#idx a'),sp=$$('#steps .step');
+    function cur(){
+      var y=innerHeight*0.4,c=0;
+      sp.forEach(function(s,i){if(s.getBoundingClientRect().top<=y)c=i});
+      ia.forEach(function(a,i){a.classList.toggle('cur',i===c)});
+    }
+    addEventListener('scroll',cur,{passive:true});addEventListener('resize',cur);cur();
+  }
+})();
+</script>
+</body>
+</html>
