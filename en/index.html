@@ -251,6 +251,15 @@ footer{padding:96px 0 0;overflow:hidden;background:var(--paper)}
   @keyframes doers-slide-under{0%{transform:translateY(0)}to{transform:translateY(135%)}}
 }
 }
+/* scroll choreography on the phone: driven by the script (html.moto), so it works on every iPhone; without the class the resting layout stays */
+@media (max-width:900px){
+  .moto .appwin{transform:translateY(calc((1 - var(--e,1)) * 44px)) scale(calc(1.07 - .07 * var(--e,1)));transform-origin:50% 0}
+  .moto .appwin .i1{display:block}
+  .moto .appwin .wipe{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 33.33%,transparent calc(33.33% + 36px));mask-image:linear-gradient(to bottom,#000 0,#000 33.33%,transparent calc(33.33% + 36px));-webkit-mask-size:100% 300%;mask-size:100% 300%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 calc(60% - 60% * var(--w,1));mask-position:0 calc(60% - 60% * var(--w,1))}
+  .moto .t-corn img{transform:translateY(calc((.5 - var(--c,.5)) * 14%)) scale(1.16)}
+  .moto .giant .hg{transform:translateY(calc(var(--g,0) * 135%))}
+  .moto .appwin,.moto .t-corn img,.moto .giant .hg{will-change:transform}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .js .rv{opacity:1;transform:none;transition:none}
@@ -343,7 +352,7 @@ footer{padding:96px 0 0;overflow:hidden;background:var(--paper)}
   .page{margin-bottom:200px}
 }
 </style>
-<style>.lang a{color:inherit;text-decoration:none}.lang a:hover{text-decoration:underline}</style><link rel="canonical" href="https://ovell.it/en/"><link rel="alternate" hreflang="it" href="https://ovell.it/"><link rel="alternate" hreflang="en" href="https://ovell.it/en/">
+<style>.lang a{color:inherit;text-decoration:none}.lang a:hover{text-decoration:underline}.top .lingua{display:none}@media (max-width:900px){.top .lingua{display:inline-flex;width:40px;padding:0;font-size:13px;font-weight:600;letter-spacing:.03em}}@media (max-width:374px){.top .right{gap:4px}.top .btn-sm{padding:0 11px;font-size:13.5px}.top .lingua{width:36px;min-height:36px;padding:0}.bar-h{padding-left:12px}}</style><link rel="canonical" href="https://ovell.it/en/"><link rel="alternate" hreflang="it" href="https://ovell.it/"><link rel="alternate" hreflang="en" href="https://ovell.it/en/">
 </head>
 <body>
 <script>document.documentElement.classList.add('js')</script>
@@ -358,6 +367,7 @@ footer{padding:96px 0 0;overflow:hidden;background:var(--paper)}
     <div class="right">
       <span class="lang"><a href="/" hreflang="it" lang="it">IT</a> | <b>EN</b></span>
       <a class="btn btn-line btn-sm acc" href="/en/sign-in/">Sign in</a>
+      <a class="btn btn-line btn-sm lingua" href="/" hreflang="it" lang="it" aria-label="Italiano">IT</a>
       <a class="btn btn-red btn-sm" href="/en/sign-in/#invito">Request access</a>
       <button class="menu" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mpanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 8h16M4 16h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
@@ -365,7 +375,6 @@ footer{padding:96px 0 0;overflow:hidden;background:var(--paper)}
       <a href="#come-funziona">How it works</a>
       <a href="#domande">Questions</a>
       <a href="/en/sign-in/">Sign in</a>
-      <a href="/" hreflang="it" lang="it">Italiano</a>
     </div>
   </div>
 </header>
@@ -585,6 +594,36 @@ footer{padding:96px 0 0;overflow:hidden;background:var(--paper)}
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:0.05});
     rv.forEach(function(n){io.observe(n)});
   }else rv.forEach(function(n){n.classList.add('in')});
+
+  /* phone: scroll choreography (the desktop one is CSS scroll timelines) */
+  var mq=window.matchMedia('(max-width:900px) and (prefers-reduced-motion:no-preference)');
+  var root=document.documentElement,stg=$('.stage'),aw=$('.appwin'),cn=$('.t-corn'),hg=$('.giant .hg'),fm=$('.film');
+  var VH=0,VW=0,tick=0;
+  function cl(x){return x<0?0:x>1?1:x}
+  function sizes(){if(innerWidth!==VW){VW=innerWidth;VH=innerHeight}}
+  function moto(){
+    tick=0;
+    if(!root.classList.contains('moto'))return;
+    var r=stg.getBoundingClientRect(),c=r.top+r.height/2,f=fm.getBoundingClientRect().top;
+    aw.style.setProperty('--e',cl((VH-r.top)/(VH*.5)).toFixed(4));
+    aw.style.setProperty('--w',cl((VH*.78-c)/(VH*.3)).toFixed(4));
+    cn.style.setProperty('--c',cl((VH-r.top)/(VH+r.height)).toFixed(4));
+    hg.style.setProperty('--g',cl((VH-f-150)/(VH*.5)).toFixed(4));
+  }
+  function req(){if(!tick)tick=requestAnimationFrame(moto)}
+  function setMoto(){
+    var on=mq.matches;
+    root.classList.toggle('moto',on);
+    if(on){VW=0;sizes();moto()}
+    else{aw.style.removeProperty('--e');aw.style.removeProperty('--w');cn.style.removeProperty('--c');hg.style.removeProperty('--g')}
+  }
+  if(stg&&aw&&cn&&hg&&fm){
+    setMoto();
+    if(mq.addEventListener)mq.addEventListener('change',setMoto);else if(mq.addListener)mq.addListener(setMoto);
+    addEventListener('scroll',req,{passive:true});
+    addEventListener('resize',function(){sizes();req()});
+    addEventListener('load',req);
+  }
 
   /* film */
   var v=$('#vid'),fr=$('#frame'),pl=$('#play'),sn=$('#snd'),chs=$$('.chap'),userPaused=false;
